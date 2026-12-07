@@ -112,17 +112,19 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   });
 
   /*
-   * We intentionally return the same message whether or not
-   * the email exists. This prevents revealing which email
-   * addresses have accounts.
+   * Outside development, the response is identical whether or not
+   * the email exists, so it cannot reveal which addresses have
+   * accounts, and it never contains the reset token.
    */
 
+  const responseBody = {
+    success: true,
+    message:
+      'If an account exists with this email, a password reset link has been generated.',
+  };
+
   if (!user) {
-    return res.status(200).json({
-      success: true,
-      message:
-        'If an account exists with this email, a password reset link has been generated.',
-    });
+    return res.status(200).json(responseBody);
   }
 
   // Generate a secure random token
@@ -141,23 +143,16 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   await user.save({ validateBeforeSave: false });
 
   /*
-   * Generate the reset URL using the deployed frontend URL
-   * stored in the FRONTEND_URL environment variable.
-   *
-   * Example:
-   * https://task-manager-frontend-rouge-omega.vercel.app/reset-password/<token>
+   * Development only: return the reset link directly, because no
+   * email is sent yet. Anywhere else this would let anyone who knows
+   * an email address reset that account's password.
    */
 
-  const frontendUrl = process.env.FRONTEND_URL;
+  if (process.env.NODE_ENV === 'development') {
+    responseBody.resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+  }
 
-  const resetUrl = `${frontendUrl}/reset-password/${resetToken}`;
-
-  res.status(200).json({
-    success: true,
-    message:
-      'If an account exists with this email, a password reset link has been generated.',
-    resetUrl,
-  });
+  res.status(200).json(responseBody);
 });
 
 // @route   PUT /api/auth/reset-password/:token
