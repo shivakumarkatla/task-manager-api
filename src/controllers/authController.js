@@ -6,6 +6,17 @@ import User from '../models/User.js';
 
 import generateToken from '../utils/generateToken.js';
 
+// Rejects non-string credentials with a 400 before they reach string
+// methods, bcrypt or a database query. Valid strings are left unchanged.
+const requireStrings = (res, fields) => {
+  for (const [label, value] of Object.entries(fields)) {
+    if (typeof value !== 'string') {
+      res.status(400);
+      throw new Error(`${label} must be a string`);
+    }
+  }
+};
+
 // @route   POST /api/auth/register
 // @desc    Register a new user and return a JWT
 // @access  Public
@@ -17,6 +28,8 @@ export const registerUser = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error('Please provide name, email, and password');
   }
+
+  requireStrings(res, { Email: email, Password: password });
 
   const normalizedEmail = email.toLowerCase().trim();
 
@@ -57,6 +70,8 @@ export const loginUser = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error('Please provide email and password');
   }
+
+  requireStrings(res, { Email: email, Password: password });
 
   const user = await User.findOne({
     email: email.toLowerCase().trim(),
@@ -104,6 +119,8 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error('Please provide your email address');
   }
+
+  requireStrings(res, { Email: email });
 
   const normalizedEmail = email.toLowerCase().trim();
 
@@ -172,6 +189,8 @@ export const resetPassword = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error('Please provide a new password');
   }
+
+  requireStrings(res, { Password: password });
 
   if (password.trim().length < 6) {
     res.status(400);
