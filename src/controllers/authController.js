@@ -29,7 +29,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     throw new Error('Please provide name, email, and password');
   }
 
-  requireStrings(res, { Email: email, Password: password });
+  requireStrings(res, { Name: name, Email: email, Password: password });
 
   const normalizedEmail = email.toLowerCase().trim();
 

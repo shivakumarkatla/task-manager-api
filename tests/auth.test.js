@@ -33,6 +33,16 @@ describe('POST /api/auth/register', () => {
     expect(missing.status).toBe(400);
     expect(missing.body.message).toBe('Please provide name, email, and password');
   });
+
+  it('rejects a non-string name with 400 and creates no user', async () => {
+    const res = await api()
+      .post('/api/auth/register')
+      .send({ name: { first: 'Asha' }, email: 'asha@example.com', password: 'secret123' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Name must be a string');
+    expect(await User.countDocuments()).toBe(0);
+  });
 });
 
 describe('POST /api/auth/login', () => {
