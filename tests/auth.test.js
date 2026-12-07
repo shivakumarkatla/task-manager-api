@@ -101,14 +101,6 @@ describe('GET /api/auth/me', () => {
   });
 });
 
-// KNOWN FAILING (documented; app code intentionally not changed yet).
-// The auth controllers never check that email and password are strings
-// (src/controllers/authController.js lines 21, 62, 65, 108). Current results:
-//   - five cases return 500: .toLowerCase() on a non-string email throws a
-//     TypeError, and bcrypt.compare() throws on a numeric password;
-//   - "register: password is a number" returns 201: Mongoose silently
-//     converts the number to a string and creates the account.
-// Remove this note once the controllers validate input types.
 describe('non-string email or password returns a clear 400, not a 500', () => {
   it.each([
     ['login', 'email is an object', { email: { $gt: '' }, password: 'secret123' }],
